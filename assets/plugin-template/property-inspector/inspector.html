@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Example Inspector</title>
+  <style>
+    body { color: #fff; font-family: "Microsoft YaHei", Arial, sans-serif; }
+    .row { align-items: center; display: flex; gap: 12px; margin: 14px 0; }
+    label { flex: 0 0 120px; text-align: right; }
+    input { background: #111317; border: 0; border-radius: 4px; color: #fff; font-size: 16px; padding: 10px 12px; width: 240px; }
+  </style>
+</head>
+<body>
+  <form id="form">
+    <div class="row">
+      <label for="value">Value:</label>
+      <input id="value" name="value" type="number" min="1" max="100" step="1" value="5">
+    </div>
+  </form>
+
+  <script>
+    const ACTION_UUID = 'com.ulanzi.ulanzistudio.example.action';
+    const params = new URLSearchParams(location.search);
+    const address = params.get('address') || '127.0.0.1';
+    const port = params.get('port') || '3906';
+    const uuid = params.get('uuid') || ACTION_UUID;
+    const key = params.get('key') || '';
+    const actionid = params.get('actionid') || '';
+
+    let ws;
+    let settings = { value: 5 };
+    let applying = false;
+
+    function send(cmd, payload = {}) {
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      ws.send(JSON.stringify({ cmd, uuid, key, actionid, ...payload }));
+    }
+
+    function getSettings() {
+      send('getSettings');
+    }
+
+    function setSettings(nextSettings) {
+      send('setSettings', { settings: nextSettings });
+    }
+
+    function sendToPlugin(payload) {
+      send('sendToPlugin', { payload });
+    }
+
+    function readForm() {
+      const value = Number.parseInt(document.getElementById('value').value, 10);
+      return { value: Number.isFinite(value) ? Math.max(1, Math.min(100, value)) : 5 };
+    }
+
+    function applySettings(nextSettings = {}) {
+      applying = true;
+      settings = { value: Number.parseInt(nextSettings.value, 10) || settings.value || 5 };
+      document.getElementById('value').value = settings.value;
+      applying = false;
+    }
+
+    function saveSettings() {
+      if (applying) return;
+      settings = readForm();
+      setSettings(settings);
+      sendToPlugin({ action: 'settingsChanged', settings });
+    }
+
+    function handleMessage(event) {
+      const message = JSON.parse(event.data);
+      if (!message || (typeof message.code !== 'undefined' && message.cmdType !== 'REQUEST')) return;
+
+      if (message.cmd === 'add') {
+        applySettings(message.param);
+        getSettings();
+      }
+      if (message.cmd === 'didReceiveSettings') {
+        applySettings(message.settings);
+      }
+      if (message.cmd === 'sendToPropertyInspector') {
+        const payload = message.payload || {};
+        if (payload.action === 'settings') applySettings(payload.settings);
+      }
+    }
+
+    ws = new WebSocket(`ws://${address}:${port}`);
+    ws.addEventListener('open', () => {
+      send('connected', { code: 0 });
+      getSettings();
+    });
+    ws.addEventListener('message', handleMessage);
+
+    document.getElementById('value').addEventListener('input', saveSettings);
+    document.getElementById('value').addEventListener('change', saveSettings);
+  </script>
+</body>
+</html>

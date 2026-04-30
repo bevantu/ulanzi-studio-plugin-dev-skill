@@ -1,0 +1,7 @@
+interface:
+  display_name: "Ulanzi Studio Plugin Dev"
+  short_description: "Build robust Ulanzi Studio plugins."
+  default_prompt: "Use $ulanzi-studio-plugin-dev to create, modify, or debug a Ulanzi Studio plugin."
+
+policy:
+  allow_implicit_invocation: true

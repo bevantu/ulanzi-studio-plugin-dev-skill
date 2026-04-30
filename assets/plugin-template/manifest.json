@@ -1,0 +1,41 @@
+{
+  "Author": "You",
+  "Name": "Example Plugin",
+  "Description": "SDK-free Ulanzi Studio plugin template",
+  "Icon": "icon.svg",
+  "Version": "1.0.0",
+  "Category": "System",
+  "CategoryIcon": "icon.svg",
+  "CodePath": "app.js",
+  "Type": "JavaScript",
+  "PrivateAPI": true,
+  "UUID": "com.ulanzi.ulanzistudio.example",
+  "Actions": [
+    {
+      "Name": "Example Action",
+      "Icon": "icon.svg",
+      "UUID": "com.ulanzi.ulanzistudio.example.action",
+      "Controllers": ["Encoder"],
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "States": [
+        {
+          "Image": "icon.svg",
+          "Name": "Example Action"
+        }
+      ],
+      "Encoder": {
+        "layout": "encoder-layout-quiet.json"
+      }
+    }
+  ],
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Software": {
+    "MinVersion": "2.1.0"
+  },
+  "Inspect": "--inspect=127.0.0.1:9229"
+}

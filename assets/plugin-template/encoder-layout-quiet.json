@@ -1,0 +1,26 @@
+{
+  "id": "quiet-encoder",
+  "items": [
+    {
+      "type": "pixmap",
+      "key": "icon",
+      "background": "transparent",
+      "enabled": false,
+      "rect": [13, 0, 100, 100],
+      "zOrder": 0,
+      "value": "icon.svg"
+    },
+    {
+      "type": "text",
+      "key": "title",
+      "background": "transparent",
+      "enabled": false,
+      "rect": [0, 105, 126, 35],
+      "zOrder": 1,
+      "alignment": "center",
+      "color": "#dfdfdf",
+      "font": { "size": 7 },
+      "text": ""
+    }
+  ]
+}
