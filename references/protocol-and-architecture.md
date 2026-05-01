@@ -72,6 +72,8 @@ left | right | hold-left | hold-right
 
 Some SDK wrappers expose convenience handlers like `onDialRotateLeft`, but the raw event is still `dialrotate`.
 
+For D200X knobs, `dialdown` fires when the encoder is pressed and `dialup` fires on release. Use these for press actions such as mute/toggle behavior. Keep any press-toggle cache per `context`, because the same action can be assigned to multiple knobs with different targets.
+
 ## Outbound Commands
 
 Send objects with `cmd`, target fields, and command-specific payload:

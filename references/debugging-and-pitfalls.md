@@ -48,9 +48,22 @@ Check:
 
 - `Controllers` includes `"Encoder"`
 - action UUID matches manifest and Property Inspector connection UUID
+- existing profile entries store the same `Plugin.Version` as the current manifest `Version`
 - main service caches settings by `context`
 - `dialrotate` or left/right wrapper receives events
 - target settings exist for that exact `context`
+
+## Main Connects But Existing Actions Do Not Route
+
+If the plugin debug log shows `connected` but there are no `add`, `sendToPlugin`, `dialrotate`, or `dialdown` events, inspect the Ulanzi profile JSON. Existing action instances include a `Plugin` object with `Name`, `UUID`, and `Version`.
+
+If `Plugin.Version` in the profile differs from `manifest.json` `Version`, Ulanzi can treat the old instances as incompatible. The Property Inspector may sit forever on a loading state because the main service never receives its request.
+
+Fixes:
+
+- restore `manifest.json` `Version` to match the profile version for in-place updates
+- or ask the user to remove and re-add the action after a deliberate version bump
+- restart Ulanzi Studio after the manifest change
 
 ## Wrong Hardware Target After Restart
 

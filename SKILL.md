@@ -42,9 +42,11 @@ Read only what is needed:
 
 - Plugin main UUID must have exactly 4 dot-separated segments, e.g. `com.ulanzi.ulanzistudio.monitorbrightness`.
 - Action UUID must have more than 4 segments, e.g. `com.ulanzi.ulanzistudio.monitorbrightness.control`.
+- Treat `manifest.json` `Version` as an action compatibility key, not cosmetic metadata. Existing profile entries store `Plugin.Version`; changing it during an in-place update can make old action instances stop receiving `add`, `sendToPlugin`, and encoder events.
 - Use `"Controllers": ["Encoder"]` for knob-only actions.
 - Use `context = uuid + "___" + key + "___" + actionid` to address a specific dragged instance.
 - Never store per-knob state globally by action UUID; multiple knobs can use the same action with different settings.
+- D200X encoders support press/release events through `dialdown` and `dialup`, in addition to rotation through `dialrotate`.
 - Wrap all async event handlers. Unhandled `error` events or rejected promises can kill the Node plugin process.
 - Listen for WebSocket `close` and `error`; reconnect and keep the process alive.
 - Do not rely on Ulanzi preserving Property Inspector DOM state. It is destroyed when the selected control changes.
@@ -71,6 +73,8 @@ Use the bundled `assets/plugin-template/encoder-layout-quiet.json` as the starti
 - Property Inspector fields save immediately and survive switching to another control and back.
 - Main service receives `sendToPlugin` payloads and maintains a per-context cache.
 - Knob left/right events call the intended operation once per detent.
+- Knob press actions, if used, are handled through `dialdown`/`dialup` and keep any toggle cache per `context`.
 - No unhandled exception, unhandled rejection, or WebSocket error appears in the plugin debug log.
+- Existing dragged actions still route events after manifest edits; if not, compare profile `Plugin.Version` with `manifest.json` `Version`.
 - After restarting Ulanzi Studio, existing settings still map to the correct target.
 - If using encoder layouts, restart Ulanzi Studio before judging the result.

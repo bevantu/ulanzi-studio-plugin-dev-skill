@@ -49,6 +49,18 @@ Ulanzi's SDK distinguishes main service vs action by UUID segment count:
 
 If this is wrong, the plugin may connect but events, settings, or Property Inspector routing can behave strangely.
 
+## Version Compatibility
+
+`Version` is not just display metadata. Ulanzi profile files store each assigned action with `Plugin.Version`, and existing action instances may stop routing events if the installed plugin's `manifest.json` version no longer matches the stored profile version.
+
+For in-place updates to a live plugin, keep `Version` stable unless you intentionally want users to re-add actions or you also migrate the profile data. A common failure mode after an accidental bump is:
+
+- the main service logs `connected`
+- no `add`, `sendToPlugin`, `dialrotate`, or `dialdown` events arrive
+- the Property Inspector stays on a loading state such as "detecting..."
+
+Fix by restoring `manifest.json` `Version` to match the profile's stored `Plugin.Version`, then restart Ulanzi Studio.
+
 ## Controllers
 
 - `["Keypad"]`: normal buttons.

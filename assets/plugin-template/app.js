@@ -124,6 +124,15 @@ const handlers = {
     setStateIcon(message.context, 0);
   }),
 
+  dialdown: safeHandler('dialdown', (message) => {
+    const settings = stateFor(message.context);
+    log(`press value=${settings.value}, context=${message.context}`);
+  }),
+
+  dialup: safeHandler('dialup', (message) => {
+    log(`release context=${message.context}`);
+  }),
+
   clear: safeHandler('clear', (message) => {
     if (!Array.isArray(message.param)) return;
     for (const item of message.param) {
